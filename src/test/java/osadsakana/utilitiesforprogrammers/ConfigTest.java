@@ -257,7 +257,9 @@ class ConfigTest {
         assertDoesNotThrow(() -> Config.load(path));
 
         final JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-        assertEquals(32, root.getAsJsonObject("highlight").get("radius").getAsInt());
+        final JsonObject legacy = JsonParser.parseString(
+                "{\"enabled\":true,\"displaySeconds\":8.0,\"radius\":32,\"drawFilledBox\":true}").getAsJsonObject();
+        assertEquals(legacy, root.getAsJsonObject("highlight"));
         assertEquals(8, root.getAsJsonObject("grid").get("radius").getAsInt());
     }
 
