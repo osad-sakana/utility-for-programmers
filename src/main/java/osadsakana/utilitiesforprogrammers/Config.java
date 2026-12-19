@@ -53,19 +53,6 @@ public final class Config {
     public static final BooleanValue HUD_ENABLED =
             bool("hud", "enabled", true);
 
-    // ----- Block-update highlight ---------------------------------------------
-    public static final BooleanValue HIGHLIGHT_ENABLED =
-            bool("highlight", "enabled", true);
-    /** How long (seconds) a highlight stays visible before it has fully faded out. */
-    public static final DoubleValue HIGHLIGHT_SECONDS =
-            doubleVal("highlight", "displaySeconds", 8.0D, 0.5D, 120.0D);
-    /** Only block updates within this many blocks of the player are highlighted. */
-    public static final IntValue HIGHLIGHT_RADIUS =
-            intVal("highlight", "radius", 32, 1, 128);
-    /** Draw filled translucent boxes in addition to the wireframe outline. */
-    public static final BooleanValue HIGHLIGHT_FILL =
-            bool("highlight", "drawFilledBox", true);
-
     // ----- Relative-coordinate grid -------------------------------------------
     public static final BooleanValue GRID_ENABLED =
             bool("grid", "enabled", true);
