@@ -145,9 +145,12 @@ class ConfigTest {
         final JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
         // The explicitly-set value survives the merge...
         assertEquals(25, root.getAsJsonObject("grid").get("radius").getAsInt());
-        // ...and every other registered key is now present too, with its default.
+        // ...unset keys in the same section are filled with their defaults...
+        assertTrue(root.getAsJsonObject("grid").get("enabled").getAsBoolean());
+        // ...and every other registered section is now present too.
         assertTrue(root.has("hud"));
-        assertTrue(root.has("grid"));
+        assertTrue(root.has("targetHighlight"));
+        assertTrue(root.has("focusBorder"));
     }
 
     @Test
@@ -241,9 +244,21 @@ class ConfigTest {
         Config.load(path);
 
         final JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-        final JsonObject highlight = root.getAsJsonObject("grid");
-        assertEquals(20, highlight.get("radius").getAsInt());
-        assertEquals(7, highlight.get("futureKnob").getAsInt());
+        final JsonObject grid = root.getAsJsonObject("grid");
+        assertEquals(20, grid.get("radius").getAsInt());
+        assertEquals(7, grid.get("futureKnob").getAsInt());
+    }
+
+    @Test
+    void legacyHighlightSectionIsIgnoredAndPreserved() throws IOException {
+        final Path path = writeJson(
+                "{\"highlight\":{\"enabled\":true,\"displaySeconds\":8.0,\"radius\":32,\"drawFilledBox\":true}}");
+
+        assertDoesNotThrow(() -> Config.load(path));
+
+        final JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+        assertEquals(32, root.getAsJsonObject("highlight").get("radius").getAsInt());
+        assertEquals(8, root.getAsJsonObject("grid").get("radius").getAsInt());
     }
 
     private Path writeJson(String json) throws IOException {

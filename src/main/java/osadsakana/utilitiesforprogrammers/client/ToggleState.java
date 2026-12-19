@@ -5,7 +5,7 @@ package osadsakana.utilitiesforprogrammers.client;
  * {@link osadsakana.utilitiesforprogrammers.Config} defaults.
  *
  * <p>{@code enabled} is the master switch for every visual feature (HUD,
- * block-update highlight, grid, target highlight, focus border); per-feature
+ * grid, target highlight, focus border); per-feature
  * config flags still gate them individually on top of it. {@code frozen} is the
  * external-operation mode. Fields are {@code volatile} because they are written
  * from the key-handling tick and read from the render thread.
@@ -15,7 +15,7 @@ public final class ToggleState {
     /** Master switch for all of the mod's visual features. */
     private static volatile boolean enabled = true;
 
-    /** When frozen, HUD values and highlight ages stop advancing so they can be copied. */
+    /** When frozen, HUD values stop updating and the cursor/movement/clicks are released (external-operation mode). */
     private static volatile boolean frozen = false;
 
     /** Whether the game window is currently pinned always-on-top. */

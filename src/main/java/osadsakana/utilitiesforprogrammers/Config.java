@@ -265,12 +265,6 @@ public final class Config {
         return value;
     }
 
-    private static DoubleValue doubleVal(String category, String key, double defaultValue, double min, double max) {
-        final DoubleValue value = new DoubleValue(category, key, defaultValue, min, max);
-        ALL.add(value);
-        return value;
-    }
-
     private static ColorValue color(String category, String key, String defaultValue) {
         final ColorValue value = new ColorValue(category, key, defaultValue);
         ALL.add(value);
@@ -382,41 +376,6 @@ public final class Config {
         }
 
         int clamp(int candidate) {
-            return Math.max(min, Math.min(max, candidate));
-        }
-
-        @Override
-        void writeTo(JsonObject root) {
-            section(root).addProperty(key, value);
-        }
-    }
-
-    public static final class DoubleValue extends Value<Double> {
-        final double min;
-        final double max;
-
-        DoubleValue(String category, String key, double defaultValue, double min, double max) {
-            super(category, key, defaultValue);
-            this.min = min;
-            this.max = max;
-        }
-
-        @Override
-        void readFrom(JsonObject root) {
-            final JsonElement element = element(root);
-            if (element == null) {
-                value = defaultValue;
-                return;
-            }
-            if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
-                value = clamp(element.getAsDouble());
-                return;
-            }
-            warnInvalid(element);
-            value = defaultValue;
-        }
-
-        double clamp(double candidate) {
             return Math.max(min, Math.min(max, candidate));
         }
 

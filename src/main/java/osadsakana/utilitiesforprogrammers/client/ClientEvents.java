@@ -32,7 +32,7 @@ public final class ClientEvents {
         handleKeys(mc);
 
         if (mc.level == null) {
-            // Returned to the main menu / disconnected: nothing to refresh.
+            // No world loaded (main menu / disconnected): skip HUD capture.
             return;
         }
 
