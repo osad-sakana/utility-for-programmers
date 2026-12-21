@@ -53,19 +53,6 @@ public final class Config {
     public static final BooleanValue HUD_ENABLED =
             bool("hud", "enabled", true);
 
-    // ----- Block-update highlight ---------------------------------------------
-    public static final BooleanValue HIGHLIGHT_ENABLED =
-            bool("highlight", "enabled", true);
-    /** How long (seconds) a highlight stays visible before it has fully faded out. */
-    public static final DoubleValue HIGHLIGHT_SECONDS =
-            doubleVal("highlight", "displaySeconds", 8.0D, 0.5D, 120.0D);
-    /** Only block updates within this many blocks of the player are highlighted. */
-    public static final IntValue HIGHLIGHT_RADIUS =
-            intVal("highlight", "radius", 32, 1, 128);
-    /** Draw filled translucent boxes in addition to the wireframe outline. */
-    public static final BooleanValue HIGHLIGHT_FILL =
-            bool("highlight", "drawFilledBox", true);
-
     // ----- Relative-coordinate grid -------------------------------------------
     public static final BooleanValue GRID_ENABLED =
             bool("grid", "enabled", true);
@@ -278,12 +265,6 @@ public final class Config {
         return value;
     }
 
-    private static DoubleValue doubleVal(String category, String key, double defaultValue, double min, double max) {
-        final DoubleValue value = new DoubleValue(category, key, defaultValue, min, max);
-        ALL.add(value);
-        return value;
-    }
-
     private static ColorValue color(String category, String key, String defaultValue) {
         final ColorValue value = new ColorValue(category, key, defaultValue);
         ALL.add(value);
@@ -395,41 +376,6 @@ public final class Config {
         }
 
         int clamp(int candidate) {
-            return Math.max(min, Math.min(max, candidate));
-        }
-
-        @Override
-        void writeTo(JsonObject root) {
-            section(root).addProperty(key, value);
-        }
-    }
-
-    public static final class DoubleValue extends Value<Double> {
-        final double min;
-        final double max;
-
-        DoubleValue(String category, String key, double defaultValue, double min, double max) {
-            super(category, key, defaultValue);
-            this.min = min;
-            this.max = max;
-        }
-
-        @Override
-        void readFrom(JsonObject root) {
-            final JsonElement element = element(root);
-            if (element == null) {
-                value = defaultValue;
-                return;
-            }
-            if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
-                value = clamp(element.getAsDouble());
-                return;
-            }
-            warnInvalid(element);
-            value = defaultValue;
-        }
-
-        double clamp(double candidate) {
             return Math.max(min, Math.min(max, candidate));
         }
 

@@ -51,23 +51,16 @@ class ConfigTest {
 
     @Test
     void intValueClampsAboveMax() throws IOException {
-        final Path path = writeJson("{\"highlight\":{\"radius\":999}}");
+        final Path path = writeJson("{\"grid\":{\"radius\":999}}");
         assertTrue(Config.readFromDisk(path));
-        assertEquals(128, Config.HIGHLIGHT_RADIUS.get());
+        assertEquals(32, Config.GRID_RADIUS.get());
     }
 
     @Test
     void intValueClampsBelowMin() throws IOException {
-        final Path path = writeJson("{\"highlight\":{\"radius\":-5}}");
+        final Path path = writeJson("{\"grid\":{\"radius\":-5}}");
         Config.readFromDisk(path);
-        assertEquals(1, Config.HIGHLIGHT_RADIUS.get());
-    }
-
-    @Test
-    void doubleValueClampsToRange() throws IOException {
-        final Path path = writeJson("{\"highlight\":{\"displaySeconds\":999.0}}");
-        Config.readFromDisk(path);
-        assertEquals(120.0, Config.HIGHLIGHT_SECONDS.get());
+        assertEquals(1, Config.GRID_RADIUS.get());
     }
 
     @Test
@@ -112,17 +105,17 @@ class ConfigTest {
     @Test
     void malformedJsonKeepsPreviousValuesAndDoesNotRewriteFile() throws IOException {
         // Establish a known non-default value first.
-        final Path path = writeJson("{\"highlight\":{\"radius\":50}}");
+        final Path path = writeJson("{\"grid\":{\"radius\":20}}");
         Config.readFromDisk(path);
-        assertEquals(50, Config.HIGHLIGHT_RADIUS.get());
+        assertEquals(20, Config.GRID_RADIUS.get());
 
         // Corrupt the file (trailing comma is invalid JSON) and attempt to load it.
-        final byte[] malformed = "{\"highlight\":{\"radius\":50,}}".getBytes(StandardCharsets.UTF_8);
+        final byte[] malformed = "{\"grid\":{\"radius\":20,}}".getBytes(StandardCharsets.UTF_8);
         Files.write(path, malformed);
         Config.load(path);
 
         // The in-memory value must survive a parse failure...
-        assertEquals(50, Config.HIGHLIGHT_RADIUS.get());
+        assertEquals(20, Config.GRID_RADIUS.get());
         // ...and the malformed file must be left exactly as the user wrote it,
         // never silently clobbered with regenerated defaults.
         assertArrayEquals(malformed, Files.readAllBytes(path));
@@ -137,7 +130,7 @@ class ConfigTest {
 
         assertTrue(Files.exists(path));
         final JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-        assertEquals(32, root.getAsJsonObject("highlight").get("radius").getAsInt());
+        assertEquals(8, root.getAsJsonObject("grid").get("radius").getAsInt());
         assertEquals("FFFFEE00", root.getAsJsonObject("targetHighlight").get("outlineColorARGB").getAsString());
         assertFalse(Files.exists(path.resolveSibling(path.getFileName() + ".tmp")));
     }
@@ -145,16 +138,19 @@ class ConfigTest {
     @Test
     void loadMergesNewlyRegisteredKeysIntoAnExistingFileOnSuccessfulParse() throws IOException {
         // Simulate an older config file that only has one key set.
-        final Path path = writeJson("{\"highlight\":{\"radius\":77}}");
+        final Path path = writeJson("{\"grid\":{\"radius\":25}}");
 
         Config.load(path);
 
         final JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
         // The explicitly-set value survives the merge...
-        assertEquals(77, root.getAsJsonObject("highlight").get("radius").getAsInt());
-        // ...and every other registered key is now present too, with its default.
+        assertEquals(25, root.getAsJsonObject("grid").get("radius").getAsInt());
+        // ...unset keys in the same section are filled with their defaults...
+        assertTrue(root.getAsJsonObject("grid").get("enabled").getAsBoolean());
+        // ...and every other registered section is now present too.
         assertTrue(root.has("hud"));
-        assertTrue(root.has("grid"));
+        assertTrue(root.has("targetHighlight"));
+        assertTrue(root.has("focusBorder"));
     }
 
     @Test
@@ -165,30 +161,30 @@ class ConfigTest {
 
     @Test
     void reloadIfChangedSkipsWhenMtimeUnchanged() throws IOException {
-        final Path path = writeJson("{\"highlight\":{\"radius\":10}}");
+        final Path path = writeJson("{\"grid\":{\"radius\":10}}");
         // Unconditional first read establishes the baseline mtime for this file.
         Config.readFromDisk(path);
-        assertEquals(10, Config.HIGHLIGHT_RADIUS.get());
+        assertEquals(10, Config.GRID_RADIUS.get());
 
         // Mutate in-memory only, bypassing the file, so a real reload would be observable.
-        Config.HIGHLIGHT_RADIUS.value = 999;
+        Config.GRID_RADIUS.value = 999;
 
         Config.reloadIfChanged(path); // same file, mtime unchanged -> must be a no-op
-        assertEquals(999, Config.HIGHLIGHT_RADIUS.get());
+        assertEquals(999, Config.GRID_RADIUS.get());
     }
 
     @Test
     void reloadIfChangedReloadsWhenMtimeChanges() throws IOException {
-        final Path path = writeJson("{\"highlight\":{\"radius\":10}}");
+        final Path path = writeJson("{\"grid\":{\"radius\":10}}");
         Config.readFromDisk(path);
-        assertEquals(10, Config.HIGHLIGHT_RADIUS.get());
+        assertEquals(10, Config.GRID_RADIUS.get());
 
-        Files.writeString(path, "{\"highlight\":{\"radius\":20}}", StandardCharsets.UTF_8);
+        Files.writeString(path, "{\"grid\":{\"radius\":20}}", StandardCharsets.UTF_8);
         Files.setLastModifiedTime(path,
                 FileTime.fromMillis(Files.getLastModifiedTime(path).toMillis() + MTIME_BUMP_MILLIS));
 
         Config.reloadIfChanged(path);
-        assertEquals(20, Config.HIGHLIGHT_RADIUS.get());
+        assertEquals(20, Config.GRID_RADIUS.get());
     }
 
     /**
@@ -199,7 +195,7 @@ class ConfigTest {
      */
     @Test
     void malformedFileFailureAdvancesTrackedMtimeSoUnchangedPollsAreSkipped() throws IOException {
-        final Path path = writeJson("{\"highlight\":{\"radius\":50,}}"); // malformed: trailing comma
+        final Path path = writeJson("{\"grid\":{\"radius\":20,}}"); // malformed: trailing comma
         // Pin the mtime to a fixed sentinel so a *stale* cursor (the regression)
         // can never coincidentally equal it -- two temp files created microseconds
         // apart otherwise routinely share the same millisecond.
@@ -215,25 +211,25 @@ class ConfigTest {
         // what was recorded above) and skips it. A regression that failed to
         // advance the tracked mtime on the parse failure would instead see this as
         // still "changed" relative to its stale cursor and re-read it.
-        Files.writeString(path, "{\"highlight\":{\"radius\":999}}", StandardCharsets.UTF_8);
+        Files.writeString(path, "{\"grid\":{\"radius\":999}}", StandardCharsets.UTF_8);
         Files.setLastModifiedTime(path, FileTime.fromMillis(mtimeAfterFailure));
 
         Config.reloadIfChanged(path);
 
         // Fixed behavior: skipped, so the value is untouched (still the default
         // from @BeforeEach) rather than having picked up 999.
-        assertEquals(32, Config.HIGHLIGHT_RADIUS.get());
+        assertEquals(8, Config.GRID_RADIUS.get());
     }
 
     @Test
     void writeBackPreservesKeysThisVersionDoesNotRecognize() throws IOException {
         final Path path = writeJson(
-                "{\"highlight\":{\"radius\":50},\"_comment\":\"keep me\",\"futureSection\":{\"newOption\":true}}");
+                "{\"grid\":{\"radius\":20},\"_comment\":\"keep me\",\"futureSection\":{\"newOption\":true}}");
 
         Config.load(path);
 
         final JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-        assertEquals(50, root.getAsJsonObject("highlight").get("radius").getAsInt());
+        assertEquals(20, root.getAsJsonObject("grid").get("radius").getAsInt());
         assertEquals("keep me", root.get("_comment").getAsString());
         assertTrue(root.getAsJsonObject("futureSection").get("newOption").getAsBoolean());
     }
@@ -241,16 +237,30 @@ class ConfigTest {
     @Test
     void writeBackPreservesAFutureKeyAddedInsideAnExistingSection() throws IOException {
         // The scenario the merge fix actually targets: a newer mod version adds a
-        // key to a category ("highlight") this version has already registered
+        // key to a category ("grid") this version has already registered
         // other keys for, so the section is reused (Value#section), not recreated.
-        final Path path = writeJson("{\"highlight\":{\"radius\":50,\"futureKnob\":7}}");
+        final Path path = writeJson("{\"grid\":{\"radius\":20,\"futureKnob\":7}}");
 
         Config.load(path);
 
         final JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-        final JsonObject highlight = root.getAsJsonObject("highlight");
-        assertEquals(50, highlight.get("radius").getAsInt());
-        assertEquals(7, highlight.get("futureKnob").getAsInt());
+        final JsonObject grid = root.getAsJsonObject("grid");
+        assertEquals(20, grid.get("radius").getAsInt());
+        assertEquals(7, grid.get("futureKnob").getAsInt());
+    }
+
+    @Test
+    void legacyHighlightSectionIsIgnoredAndPreserved() throws IOException {
+        final Path path = writeJson(
+                "{\"highlight\":{\"enabled\":true,\"displaySeconds\":8.0,\"radius\":32,\"drawFilledBox\":true}}");
+
+        assertDoesNotThrow(() -> Config.load(path));
+
+        final JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+        final JsonObject legacy = JsonParser.parseString(
+                "{\"enabled\":true,\"displaySeconds\":8.0,\"radius\":32,\"drawFilledBox\":true}").getAsJsonObject();
+        assertEquals(legacy, root.getAsJsonObject("highlight"));
+        assertEquals(8, root.getAsJsonObject("grid").get("radius").getAsInt());
     }
 
     private Path writeJson(String json) throws IOException {

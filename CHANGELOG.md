@@ -5,6 +5,11 @@
 フォーマットは [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に準拠し、
 バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に従います。
 
+## [Unreleased]
+
+### Removed
+- ブロック更新ハイライト機能を削除（大量のブロックを一括で書き換える際の描画負荷が大きいため）。設定 `highlight.*` も廃止。既存の設定ファイルに `highlight` セクションが残っていても無害で、そのまま保持されます。
+
 ## [2.0.0] - 2026-09-02
 
 MOD ローダーを NeoForge から Fabric へ完全移行（破壊的変更）。Minecraft バージョンは 26.2 のまま。

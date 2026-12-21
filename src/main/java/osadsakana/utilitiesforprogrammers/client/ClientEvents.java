@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import osadsakana.utilitiesforprogrammers.Config;
 import osadsakana.utilitiesforprogrammers.client.hud.HudData;
-import osadsakana.utilitiesforprogrammers.client.tracking.BlockChangeTracker;
 
 /**
  * Central client-side per-tick handling: key presses, HUD snapshot capture and
@@ -33,8 +32,7 @@ public final class ClientEvents {
         handleKeys(mc);
 
         if (mc.level == null) {
-            // Returned to the main menu / disconnected: drop stale highlights.
-            BlockChangeTracker.clear();
+            // No world loaded (main menu / disconnected): skip HUD capture.
             return;
         }
 
@@ -53,7 +51,6 @@ public final class ClientEvents {
         }
         while (KeyBindings.TOGGLE_FREEZE.consumeClick()) {
             final boolean frozen = ToggleState.toggleFrozen();
-            FreezeClock.setFrozen(frozen);
             // External-operation mode: release the cursor so other windows can be
             // operated (the MouseHandler mixin keeps it released, the KeyboardInput
             // mixin freezes movement). Re-grab on disable (flag already false).

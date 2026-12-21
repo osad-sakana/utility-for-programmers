@@ -12,7 +12,6 @@ import osadsakana.utilitiesforprogrammers.client.KeyBindings;
 import osadsakana.utilitiesforprogrammers.client.hud.FocusBorderOverlay;
 import osadsakana.utilitiesforprogrammers.client.hud.HudOverlay;
 import osadsakana.utilitiesforprogrammers.client.render.GridRenderer;
-import osadsakana.utilitiesforprogrammers.client.render.HighlightRenderer;
 import osadsakana.utilitiesforprogrammers.client.render.TargetHighlightRenderer;
 
 /**
@@ -47,8 +46,7 @@ public final class UtilitiesForProgrammers implements ClientModInitializer {
         // Per-tick key handling, HUD snapshot capture and config hot-reload polling.
         ClientTickEvents.END_CLIENT_TICK.register(ClientEvents::onClientTickPost);
 
-        // World-space geometry submission (block-update highlight, target highlight, grid).
-        LevelRenderEvents.COLLECT_SUBMITS.register(HighlightRenderer::onCollectSubmits);
+        // World-space geometry submission (target highlight, grid).
         LevelRenderEvents.COLLECT_SUBMITS.register(GridRenderer::onCollectSubmits);
         LevelRenderEvents.COLLECT_SUBMITS.register(TargetHighlightRenderer::onCollectSubmits);
     }
