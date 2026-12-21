@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-21
+
 ### Removed
 - ブロック更新ハイライト機能を削除（大量のブロックを一括で書き換える際の描画負荷が大きいため）。設定 `highlight.*` も廃止。既存の設定ファイルに `highlight` セクションが残っていても無害で、そのまま保持されます。
 
@@ -49,6 +51,7 @@ Minecraft 26.2（Chaos Cubed）/ NeoForge 26.2.0.28-beta 対応。
 - **操作キー** — `H` で全機能を一括 ON/OFF、`K` で外部操作モード（マウス解放＋移動停止＋クリック無効化＋HUD/ハイライトの静止）。
 - **設定** — `config/utilitiesforprogrammers-client.toml` で各機能・色・表示時間などを再起動なしで調整可能。
 
+[2.1.0]: https://github.com/osad-sakana/utility-for-programmers/releases/tag/v2.1.0
 [2.0.0]: https://github.com/osad-sakana/utility-for-programmers/releases/tag/v2.0.0
 [1.1.0]: https://github.com/osad-sakana/utility-for-programmers/releases/tag/v1.1.0
 [1.0.0]: https://github.com/osad-sakana/utility-for-programmers/releases/tag/v1.0.0
