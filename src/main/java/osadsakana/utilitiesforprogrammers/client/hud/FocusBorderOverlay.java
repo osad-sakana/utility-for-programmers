@@ -11,7 +11,7 @@ import osadsakana.utilitiesforprogrammers.client.ToggleState;
  * Draws a colored border around the screen edges that indicates whether the
  * Minecraft window currently has focus: green while focused (active), red while
  * unfocused (inactive). Useful when working in another window with the game kept
- * rendering / always-on-top, to see at a glance where keyboard input will go.
+ * rendering, to see at a glance where keyboard input will go.
  *
  * <p>Colors, thickness and which states show a border are configurable.
  * Note: like other HUD layers, it is not drawn while a full screen/menu is open.
