@@ -18,9 +18,6 @@ public final class ToggleState {
     /** When frozen, HUD values stop updating and the cursor/movement/clicks are released (external-operation mode). */
     private static volatile boolean frozen = false;
 
-    /** Whether the game window is currently pinned always-on-top. */
-    private static volatile boolean alwaysOnTop = false;
-
     public static boolean isEnabled() {
         return enabled;
     }
@@ -37,14 +34,6 @@ public final class ToggleState {
     public static boolean toggleFrozen() {
         frozen = !frozen;
         return frozen;
-    }
-
-    public static boolean isAlwaysOnTop() {
-        return alwaysOnTop;
-    }
-
-    public static void setAlwaysOnTop(boolean value) {
-        alwaysOnTop = value;
     }
 
     private ToggleState() {

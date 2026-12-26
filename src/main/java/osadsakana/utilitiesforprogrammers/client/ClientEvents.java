@@ -45,8 +45,6 @@ public final class ClientEvents {
     private static void handleKeys(Minecraft mc) {
         while (KeyBindings.TOGGLE_ALL.consumeClick()) {
             final boolean on = ToggleState.toggleEnabled();
-            // Pin/unpin the window alongside the rest of the mod's features.
-            WindowController.applyAlwaysOnTop(mc, on);
             feedback(mc, "UtilitiesForProgrammers", on);
         }
         while (KeyBindings.TOGGLE_FREEZE.consumeClick()) {
